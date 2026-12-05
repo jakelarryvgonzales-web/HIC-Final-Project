@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Logs</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <nav id="sideNav">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="inventory.html">Inventory</a>
+        <a href="suppliers.html">Suppliers</a>
+        <a href="logs.html">Stock Logs</a>
+    </nav>
+
+    <span onclick="openNav()">
+        <img src="burgerIcon.svg" alt="Menu Icon" width="30" height="30">
+    </span>
+
+    <main>
+        <table id="stockLogTable" class="employeeStat">
+        <thead>
+            <tr>
+                <th>Item ID / SKU</th>
+                <th>Transaction Type</th>
+                <th>Quantity</th>
+                <th>Current Stock</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="stockTransactionRows"></tbody>
+    </table>
+    </main>
+
+    <script src="inventory.js"></script>
+    <script src="interactions.js"></script>
+</body>
+</html>
