@@ -157,3 +157,148 @@
         recordStockMovement: recordStockMovement
     };
 })();
+
+//SUPPLIERS SECTION function is to add supplier in database
+(function() {
+
+
+let suppliersData =JSON.parse(localStorage.getItem("suppliersList") || "[]");
+
+const supplier = document.getElementById("supName");
+const contactNum = document.getElementById("supContact");
+const leadDaysInput = document.getElementById("supLeadDays");
+const addSupplierBtn = document.getElementById("addSupplierBtn");
+const supplierTableBody = document.querySelector("#supplierTable tbody");
+const totalSuppliersEl = document.getElementById("totalSuppliers");
+const restockNeededEl = document.getElementById("restockNeeded");
+
+function saveSuppliersToDatabase() {
+    localStorage.setItem("suppliersList", JSON.stringify(suppliersData));
+}
+
+function addSupplier() {
+    if(!supplier || !contactNum || !leadDaysInput ) return;
+
+    const name = supplier.value.trim();
+    const contact = contactNum.value.trim();
+    const rawLead = leadDaysInput.value.trim();
+
+    if(name === "") return;
+
+    const leadDays = rawLead === "" ? 0 : Number(rawLead);
+    if(Number.isNaN(leadDays) || leadDays < 0) return;
+
+    const existingIndex = suppliersData.findIndex(
+        (s) => s.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (existingIndex !== -1) {
+        suppliersData[existingIndex].contact = contact || suppliersData[existingIndex].contact;
+        suppliersData[existingIndex].leadDays = leadDays;
+    } else {
+        suppliersData.push({
+            name: name,
+            contact: contact || "-",
+            leadDays: leadDays
+        });
+    }
+
+saveSuppliersToDatabase();
+renderSuppliersPage();
+
+supplier.value = "";
+contactNum.value = "";
+leadDaysInput.value = "";
+}
+
+function getCombinedSuppliers() {
+    const map = new Map();
+    const items = window.inventoryStore ? window.inventoryStore.getItems() : [];
+
+    suppliersData.forEach((sup) => {
+        map.set(sup.name.toLowerCase(), {
+            name: sup.name,
+            contact: sup.contact || "-",
+            leadDays: Number(sup.leadDays) || 0,
+            productCount: 0,
+            alertCount: 0
+        });
+    });
+
+    items.forEach((item) => {
+        if(!item || typeof item !== "object" || !item.supplier) return;
+        const cleanName = String(item.supplier).trim();
+        if(!cleanName) return;
+
+        const key = cleanName.toLowerCase();
+        if (!map.has(key)) {
+            map.set(key, {
+                name: cleanName,
+                contact: "-",
+                leadDays: 0,
+                productCount: 0,
+                alertCount: 0
+            });
+        }
+        const entry = map.get(key);
+        entry.productCount += 1;
+
+        const qty = Number(item.quantity);
+        const status = window.inventoryStore ? window.inventoryStore.getStockStatus(qty) : "";
+        if (!Number.isNaN(qty) && (status === "Low Stock" || status === "Out of Stock")) {
+            entry.alertCount += 1;
+        }
+});
+
+return Array.from(map.values());
+}
+
+function renderSuppliersPage() {
+    const combined = getCombinedSuppliers();
+
+    if (totalSuppliersEl) {
+        totalSuppliersEl.textContent = combined.length;
+    }
+
+    if (restockNeededEl) {
+        const totalAlerts = combined.reduce((sum, sup) => sum + sup.alertCount, 0);
+        restockNeededEl.textContent = totalAlerts;
+    }
+
+    if (!supplierTableBody) return;
+
+    supplierTableBody.innerHTML = "";
+
+    if (combined.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No suppliers recorded yet.";
+        row.appendChild(cell);
+        supplierTableBody.appendChild(row);
+        return;
+    }
+
+    combined.forEach((sup) => {
+        const row = document.createElement("tr");
+        const leadLabel = sup.leadDays === 1 ? "1 day" : `${sup.leadDays} days`;
+        const cells = [sup.name, sup.contact, leadLabel, sup.productCount, sup.alertCount];
+
+        cells.forEach((val) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            row.appendChild(td);
+        });
+
+        supplierTableBody.appendChild(row);
+    });
+}
+
+if (addSupplierBtn) {
+    addSupplierBtn.addEventListener("click", addSupplier);
+}
+
+renderSuppliersPage();
+
+window.renderSuppliersPage = renderSuppliersPage;
+})();
