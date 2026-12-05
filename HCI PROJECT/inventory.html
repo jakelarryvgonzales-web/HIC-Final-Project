@@ -21,6 +21,7 @@
 
     <main>
         <div>
+            <h2>Record Inventory List</h2>
             <div class="inventoryBox">
                 <input type="text" id="addInventory" placeholder="Product Name">
             </div>
@@ -34,6 +35,25 @@
                 <input type="text" id="supplierName" placeholder="Supplier Name">
             </div>
             <button type="button" id="productInput" class="addBtn">Add Product</button>
+        </div>
+        <div>
+            <h2>Record Stock Movement</h2>
+            <div class="inventoryBox">
+                <select id="stockMovementItem" aria-label="Inventory item">
+                    <option value="">Select an item</option>
+                </select>
+            </div>
+            <div class="inventoryBox">
+                <select id="stockMovementType" aria-label="Transaction type">
+                    <option value="in">Stock In</option>
+                    <option value="out">Stock Out</option>
+                </select>
+            </div>
+            <div class="inventoryBox">
+                <input type="number" id="stockMovementQuantity" min="0.01" step="any" placeholder="Quantity">
+            </div>
+            <button type="button" id="recordStockMovement" class="addBtn">Record Movement</button>
+            <p id="stockMovementMessage" role="status" aria-live="polite"></p>
         </div>
     </main>
 
