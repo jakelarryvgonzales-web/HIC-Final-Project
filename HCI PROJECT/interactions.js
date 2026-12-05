@@ -145,6 +145,9 @@
         renderStockAlerts(items);
         renderStockMovementOptions(items);
         renderStockTransactions();
+        if (typeof renderSuppliersPage === "function") {
+            renderSuppliersPage();
+        }
     }
 
     function showResult(element, result) {
