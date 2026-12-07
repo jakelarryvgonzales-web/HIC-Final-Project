@@ -24,6 +24,8 @@
     const outOfStockEl = document.getElementById("outOfStock");
     const dashboardTableBody = document.querySelector("#dashboardInventoryTable tbody");
     const stockTransactionRows = document.getElementById("stockTransactionRows");
+    const logMessage = document.getElementById("logMessage");
+    let editingTransactionIndex = null;
 
     function renderList(items) {
         if (!itemList) return;
@@ -103,6 +105,35 @@
         });
     }
 
+    function getProductName(transaction) {
+        if (transaction.productName) return transaction.productName;
+        // older log entries were saved before names were stored, so look the SKU up
+        const item = inventoryStore.getItems().find(function(entry) {
+            return entry && typeof entry === "object" && entry.sku === transaction.sku;
+        });
+        return item ? item.name : "—";
+    }
+
+    function makeCell(content) {
+        const cell = document.createElement("td");
+        if (content instanceof Node) {
+            cell.appendChild(content);
+        } else {
+            cell.textContent = content;
+        }
+        return cell;
+    }
+
+    function makeRowButton(label, action, index, extraClass) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rowBtn" + (extraClass ? " " + extraClass : "");
+        btn.textContent = label;
+        btn.dataset.action = action;
+        btn.dataset.index = String(index);
+        return btn;
+    }
+
     function renderStockTransactions() {
         if (!stockTransactionRows) return;
 
@@ -111,28 +142,105 @@
         if (transactions.length === 0) {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
-            cell.colSpan = 5;
+            cell.colSpan = 7;
             cell.textContent = "No stock transactions recorded yet.";
             row.appendChild(cell);
             stockTransactionRows.appendChild(row);
             return;
         }
 
-        transactions.forEach(function(transaction) {
+        transactions.forEach(function(transaction, index) {
             const row = document.createElement("tr");
-            [
-                transaction.sku || "",
-                transaction.transactionType || "",
-                transaction.quantity ?? "",
-                transaction.currentStock ?? "",
-                transaction.status || ""
-            ].forEach(function(value) {
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
+            const actions = document.createElement("div");
+
+            row.appendChild(makeCell(transaction.sku || ""));
+            row.appendChild(makeCell(getProductName(transaction)));
+
+            if (index === editingTransactionIndex) {
+                const typeSelect = document.createElement("select");
+                typeSelect.className = "editType";
+                typeSelect.setAttribute("aria-label", "Transaction type");
+                ["Stock In", "Stock Out"].forEach(function(label) {
+                    const option = document.createElement("option");
+                    option.value = label;
+                    option.textContent = label;
+                    typeSelect.appendChild(option);
+                });
+                typeSelect.value = transaction.transactionType === "Stock Out" ? "Stock Out" : "Stock In";
+
+                const qtyInput = document.createElement("input");
+                qtyInput.type = "number";
+                qtyInput.className = "editQty";
+                qtyInput.min = "0.01";
+                qtyInput.step = "any";
+                qtyInput.value = transaction.quantity ?? "";
+
+                const stockInput = document.createElement("input");
+                stockInput.type = "number";
+                stockInput.className = "editStock";
+                stockInput.min = "0";
+                stockInput.step = "any";
+                stockInput.value = transaction.currentStock ?? "";
+
+                row.appendChild(makeCell(typeSelect));
+                row.appendChild(makeCell(qtyInput));
+                row.appendChild(makeCell(stockInput));
+                row.appendChild(makeCell(transaction.status || ""));
+                actions.appendChild(makeRowButton("Save", "save", index));
+                actions.appendChild(makeRowButton("Cancel", "cancel", index));
+            } else {
+                row.appendChild(makeCell(transaction.transactionType || ""));
+                row.appendChild(makeCell(transaction.quantity ?? ""));
+                row.appendChild(makeCell(transaction.currentStock ?? ""));
+                row.appendChild(makeCell(transaction.status || ""));
+                actions.appendChild(makeRowButton("Edit", "edit", index));
+                actions.appendChild(makeRowButton("Delete", "delete", index, "danger"));
+            }
+
+            const actionCell = makeCell(actions);
+            actionCell.className = "actionsCell";
+            row.appendChild(actionCell);
             stockTransactionRows.appendChild(row);
         });
+    }
+
+    function setLogMessage(text) {
+        if (logMessage) logMessage.textContent = text;
+    }
+
+    function handleLogAction(event) {
+        const btn = event.target.closest("button[data-action]");
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const index = Number(btn.dataset.index);
+
+        if (action === "edit") {
+            editingTransactionIndex = index;
+            setLogMessage("");
+            renderStockTransactions();
+        } else if (action === "cancel") {
+            editingTransactionIndex = null;
+            setLogMessage("");
+            renderStockTransactions();
+        } else if (action === "save") {
+            const row = btn.closest("tr");
+            const result = inventoryStore.updateTransaction(index, {
+                transactionType: row.querySelector(".editType").value,
+                quantity: row.querySelector(".editQty").value,
+                currentStock: row.querySelector(".editStock").value
+            });
+            setLogMessage(result.message);
+            if (!result.success) return;
+            editingTransactionIndex = null;
+            renderStockTransactions();
+        } else if (action === "delete") {
+            if (!window.confirm("Delete this log entry? This does not change your stock on hand.")) return;
+            const result = inventoryStore.deleteTransaction(index);
+            setLogMessage(result.message);
+            editingTransactionIndex = null;
+            renderStockTransactions();
+        }
     }
 
     function refreshPageData() {
@@ -217,6 +325,9 @@
                 addProductFromForm();
             }
         });
+    }
+    if (stockTransactionRows) {
+        stockTransactionRows.addEventListener("click", handleLogAction);
     }
     if (recordStockMovementButton) {
         recordStockMovementButton.addEventListener("click", recordStockMovementFromForm);
