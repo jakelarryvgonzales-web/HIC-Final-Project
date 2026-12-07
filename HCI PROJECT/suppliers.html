@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Suppliers</title>
     <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
@@ -37,6 +37,8 @@
         <button type="button" id="addSupplierBtn">Save Supplier</button>
     </section>
 
+    <p id="supplierMessage" class="tableMessage" role="status" aria-live="polite"></p>
+
     <table id="supplierTable" class="employeeStat">
         <thead>
             <tr>
@@ -45,6 +47,7 @@
                 <th>Lead Time</th>
                 <th>Products Supplied</th>
                 <th>Low / Out Alerts</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody></tbody>
