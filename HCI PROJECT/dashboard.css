@@ -563,3 +563,43 @@ select {
     border-radius: 0;
 }
 
+/* Row actions and inline editing (suppliers + stock logs) */
+.tableMessage {
+    max-width: 1180px;
+    min-height: 1.5em;
+    margin: 0 auto 10px;
+    color: var(--navy-800);
+}
+
+.employeeStat td.actionsCell {
+    white-space: nowrap;
+}
+
+.rowBtn {
+    min-height: 30px;
+    margin-right: 6px;
+    padding: 3px 10px;
+    font-size: 13px;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.rowBtn:last-child {
+    margin-right: 0;
+}
+
+.rowBtn.danger {
+    border-color: #b85c5c;
+    background: #8e3030;
+}
+
+.rowBtn.danger:hover {
+    border-color: #e08a8a;
+    background: #a63a3a;
+}
+
+.employeeStat td input,
+.employeeStat td select {
+    min-width: 90px;
+    min-height: 32px;
+    padding: 4px 8px;
+}
