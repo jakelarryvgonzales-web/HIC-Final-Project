@@ -20,15 +20,19 @@
         <img src="burgerIcon.svg" alt="Menu Icon" width="30" height="30">
     </span>
 
+    <p id="logMessage" class="tableMessage" role="status" aria-live="polite"></p>
+
     <main>
         <table id="stockLogTable" class="employeeStat">
         <thead>
             <tr>
                 <th>Item ID / SKU</th>
+                <th>Product Name</th>
                 <th>Transaction Type</th>
                 <th>Quantity</th>
                 <th>Current Stock</th>
                 <th>Status</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody id="stockTransactionRows"></tbody>
