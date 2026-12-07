@@ -4,7 +4,7 @@
     if (!Array.isArray(listData)) listData = [];
 
     let totalStockValue = Number(localStorage.getItem("totalStockValue") || "0");
-    const LOW_STOCK_THRESHOLD = 5;
+    const LOW_STOCK_THRESHOLD = 50;
 
     function saveInventory() {
         localStorage.setItem("inventoryItems", JSON.stringify(listData));
@@ -147,36 +147,6 @@
         return { success: true, message: "Log entry deleted." };
     }
 
-    function updateTransaction(index, changes) {
-        const transactions = getTransactions();
-        if (!Number.isInteger(index) || index < 0 || index >= transactions.length) {
-            return { success: false, message: "That log entry no longer exists." };
-        }
-
-        const type = changes.transactionType;
-        const rawQuantity = String(changes.quantity ?? "").trim();
-        const rawStock = String(changes.currentStock ?? "").trim();
-        const quantity = Number(rawQuantity);
-        const currentStock = Number(rawStock);
-
-        if (type !== "Stock In" && type !== "Stock Out") {
-            return { success: false, message: "Choose Stock In or Stock Out." };
-        }
-        if (rawQuantity === "" || !Number.isFinite(quantity) || quantity <= 0) {
-            return { success: false, message: "Quantity must be greater than zero." };
-        }
-        if (rawStock === "" || !Number.isFinite(currentStock) || currentStock < 0) {
-            return { success: false, message: "Current stock must be zero or more." };
-        }
-
-        transactions[index].transactionType = type;
-        transactions[index].quantity = quantity;
-        transactions[index].currentStock = currentStock;
-        transactions[index].status = getStockStatus(currentStock);
-        localStorage.setItem("stockTransactions", JSON.stringify(transactions));
-        return { success: true, message: "Log entry updated." };
-    }
-
     // Rename a supplier on every product that uses it. Pass "" as newName to clear it.
     function reassignSupplier(oldName, newName) {
         const oldKey = String(oldName || "").trim().toLowerCase();
@@ -211,7 +181,6 @@
         getTransactions: getTransactions,
         recordStockMovement: recordStockMovement,
         deleteTransaction: deleteTransaction,
-        updateTransaction: updateTransaction,
         reassignSupplier: reassignSupplier
     };
 })();
