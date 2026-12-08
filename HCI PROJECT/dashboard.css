@@ -83,6 +83,38 @@ body > span img {
     filter: none;
 }
 
+
+.loginCont {
+    width: min(360px, 100%);
+    margin: clamp(80px, 18vh, 180px) auto 0;
+    padding: 28px;
+    border: 1px solid var(--surface-line);
+    border-top: 6px solid var(--blue-500);
+    background: var(--beige);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28);
+}
+
+.loginCont label {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.loginCont input {
+    display: block;
+    margin-bottom: 18px;
+}
+
+.loginCont input:last-child {
+    margin-bottom: 0;
+}
+
+.alert {
+    display:none;
+}
+
 nav {
     position: fixed;
     z-index: 10;
@@ -135,6 +167,11 @@ nav .closebtn {
     color: var(--blue-200);
     font-size: 32px;
     line-height: 1.2;
+}
+
+.logOutBtn {
+    margin-left: 35px;
+    margin-top: 500px;
 }
 
 .headerDash {
