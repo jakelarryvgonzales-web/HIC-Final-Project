@@ -25,6 +25,48 @@
     const dashboardTableBody = document.querySelector("#dashboardInventoryTable tbody");
     const stockTransactionRows = document.getElementById("stockTransactionRows");
     const logMessage = document.getElementById("logMessage");
+    const loginButton = document.getElementById("logInBtn");
+    const logoutButton = document.getElementById("logOutBtn");
+
+    if (loginButton) {
+        loginButton.addEventListener("click", logIn);
+    }
+
+    function logIn() {
+
+        let alertBox = document.getElementById("alertBox");
+        const usernameInput = document.getElementById("username");
+        const username = usernameInput.value.trim();
+        const passwordInput = document.getElementById("password");
+        const password = passwordInput.value;
+        let accountKey = false;
+        const adminAccount = ["Jake", "Christian", "Dio"];
+        const adminPass = ["JakeGonzales", "ChristianTongco", "JamesDio"]
+        
+        adminAccount.forEach((userName, i) => {
+        if (username === userName && password === adminPass[i] ) {
+            accountKey = true; 
+        } 
+        
+    })
+    if (!accountKey) {
+         alertBox. classList.remove("alert");
+    } else {
+        alertBox. classList.add("alert");
+        window.location.href ="dashboard.html";
+    }
+   
+
+    }
+
+    if(logoutButton) {
+
+        logoutButton.addEventListener("click", logOut)
+    }
+
+    function logOut() {
+        window.location.href = "index.html";
+    }
 
     function renderList(items) {
         if (!itemList) return;
@@ -273,5 +315,7 @@
         recordStockMovementButton.addEventListener("click", recordStockMovementFromForm);
     }
 
-    refreshPageData();
+    if (inventoryStore) {
+        refreshPageData();
+    }
 })();
